@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Code - Xây dựng ứng dụng hoàn chỉnh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dark: '#090A14',
+            primary: '#DF6B33',
+            primaryHover: '#C25A28',
+            surface: '#13151F',
+            border: '#1E2030',
+          },
+          fontFamily: {
+            heading: ['Plus Jakarta Sans', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { scroll-behavior: smooth; }
+    body { background-color: #090A14; font-family: 'Inter', sans-serif; }
+    .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .gradient-text {
+      background: linear-gradient(135deg, #DF6B33, #F4A261);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .btn-primary {
+      background: #DF6B33;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover {
+      background: #C25A28;
+      transform: scale(0.97);
+    }
+    .btn-secondary {
+      border: 1px solid #2A2D3E;
+      transition: border-color 0.2s, color 0.2s, transform 0.15s;
+    }
+    .btn-secondary:hover {
+      border-color: #DF6B33;
+      color: #DF6B33;
+      transform: scale(0.97);
+    }
+    .card-hover {
+      border: 1px solid transparent;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .card-hover:hover {
+      border-color: #DF6B33;
+      background: #13151F;
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .faq-item.open .faq-answer {
+      max-height: 200px;
+    }
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+    .faq-chevron {
+      transition: transform 0.25s ease;
+    }
+    .accordion-item {
+      border: 1px solid #1E2030;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .accordion-item.open {
+      border-color: #DF6B33;
+    }
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .accordion-item.open .accordion-content {
+      max-height: 300px;
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .accordion-chevron {
+      transition: transform 0.25s ease;
+    }
+    .nav-blur {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .glow-box {
+      box-shadow: 0 0 40px rgba(223, 107, 51, 0.12);
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #090A14; }
+    ::-webkit-scrollbar-thumb { background: #2A2D3E; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #DF6B33; }
+  </style>
+</head>
+<body class="text-gray-300">
+
+  <!-- ======================= 1. NAVIGATION ======================= -->
+  <nav class="fixed top-0 left-0 right-0 z-50 nav-blur bg-dark/80 border-b border-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <a href="#" class="font-heading font-extrabold text-2xl text-primary tracking-tight">Claude Code</a>
+      <div class="hidden sm:flex items-center gap-4">
+        <a href="#course" class="text-sm font-medium text-gray-400 hover:text-white transition-colors">Chương trình</a>
+        <a href="#audience" class="text-sm font-medium text-gray-400 hover:text-white transition-colors">Đối tượng</a>
+        <a href="#faq" class="text-sm font-medium text-gray-400 hover:text-white transition-colors">FAQ</a>
+      </div>
+      <a href="#register" class="btn-primary text-white text-sm font-semibold font-heading px-5 py-2.5 rounded-lg">Đăng Ký Ngay</a>
+    </div>
+  </nav>
+
+  <!-- ======================= 2. HERO SECTION ======================= -->
+  <section class="pt-32 pb-20 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <!-- Text -->
+        <div>
+          <div class="inline-flex items-center gap-2 bg-surface border border-border rounded-full px-4 py-1.5 mb-6">
+            <span class="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+            <span class="text-xs font-medium text-gray-400">Tuyển sinh khóa mới — Bắt đầu sớm</span>
+          </div>
+          <h1 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-tight mb-4 text-white">
+            Xây dựng ứng dụng với <span class="gradient-text">Claude Code</span>
+          </h1>
+          <p class="text-gray-400 text-base sm:text-lg leading-relaxed mb-8 max-w-lg">
+            Khóa học 8 buổi (16 tiết) trang bị kỹ năng thực chiến — từ cài đặt đến triển khai sản phẩm hoàn chỉnh.
+          </p>
+          <div class="flex flex-wrap gap-3 mb-10">
+            <a href="#register" class="btn-primary text-white font-heading font-semibold px-6 py-3 rounded-lg flex items-center gap-2">
+              <i data-lucide="rocket" class="w-4 h-4"></i> Đăng Ký Khóa Học
+            </a>
+            <a href="#demo" class="btn-secondary text-gray-300 font-medium font-heading px-6 py-3 rounded-lg flex items-center gap-2">
+              <i data-lucide="play-circle" class="w-4 h-4"></i> Xem Demo
+            </a>
+          </div>
+          <!-- Stats -->
+          <div class="flex flex-wrap gap-4 sm:gap-0 sm:divide-x sm:divide-border">
+            <div class="sm:px-5 text-center sm:text-left">
+              <div class="font-heading font-extrabold text-2xl text-white">16</div>
+              <div class="text-xs text-gray-500 mt-0.5">tiết học</div>
+            </div>
+            <div class="sm:px-5 text-center sm:text-left">
+              <div class="font-heading font-extrabold text-2xl text-white">8</div>
+              <div class="text-xs text-gray-500 mt-0.5">buổi thực chiến</div>
+            </div>
+            <div class="sm:px-5 text-center sm:text-left">
+              <div class="font-heading font-extrabold text-2xl text-white">1</div>
+              <div class="text-xs text-gray-500 mt-0.5">deploy thực tế</div>
+            </div>
+          </div>
+        </div>
+        <!-- Image placeholder -->
+        <div class="hidden lg:flex justify-center">
+          <div class="relative w-full max-w-sm">
+            <div class="bg-surface border border-border rounded-2xl p-8 glow-box">
+              <div class="bg-dark/60 rounded-xl p-6 border border-border">
+                <div class="flex items-center gap-2 mb-4">
+                  <div class="w-3 h-3 rounded-full bg-red-500/70"></div>
+                  <div class="w-3 h-3 rounded-full bg-yellow-500/70"></div>
+                  <div class="w-3 h-3 rounded-full bg-green-500/70"></div>
+                </div>
+                <div class="space-y-2">
+                  <div class="h-2.5 bg-border rounded w-3/4"></div>
+                  <div class="h-2.5 bg-border rounded w-1/2"></div>
+                  <div class="h-2.5 bg-primary/30 rounded w-5/6 mt-4"></div>
+                  <div class="h-2.5 bg-border rounded w-2/3"></div>
+                  <div class="h-2.5 bg-border rounded w-4/5"></div>
+                </div>
+                <div class="mt-6 flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-lg px-3 py-2">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-primary"></i>
+                  <span class="text-xs text-primary font-medium">Claude Code đang hoàn thành code...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 3. PROBLEM STATEMENT ======================= -->
+  <section class="py-20 px-4 sm:px-6 border-t border-border">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14">
+        <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-white mb-3">Bạn đang gặp những vấn đề nào?</h2>
+        <p class="text-gray-500 text-sm max-w-md mx-auto">Những thách thức phổ biến mà developers gặp phải mỗi ngày</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card-hover bg-surface rounded-xl p-5">
+          <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+            <i data-lucide="clock" class="w-5 h-5 text-primary"></i>
+          </div>
+          <h3 class="font-heading font-semibold text-white text-sm mb-1.5">Mất quá nhiều thời gian</h3>
+          <p class="text-gray-500 text-xs leading-relaxed">Viết code thủ công tốn hàng giờ cho những tác vụ lặp đi lặp lại.</p>
+        </div>
+        <div class="card-hover bg-surface rounded-xl p-5">
+          <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+            <i data-lucide="brain" class="w-5 h-5 text-primary"></i>
+          </div>
+          <h3 class="font-heading font-semibold text-white text-sm mb-1.5">Khó ghi nhớ syntax</h3>
+          <p class="text-gray-500 text-xs leading-relaxed">Hàng chục APIs, frameworks — không thể nhớ hết mọi thứ.</p>
+        </div>
+        <div class="card-hover bg-surface rounded-xl p-5">
+          <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+            <i data-lucide="bug" class="w-5 h-5 text-primary"></i>
+          </div>
+          <h3 class="font-heading font-semibold text-white text-sm mb-1.5">Sợ làm hỏng code</h3>
+          <p class="text-gray-500 text-xs leading-relaxed">Refactoring mà không có test coverage luôn là cơn ác mộng.</p>
+        </div>
+        <div class="card-hover bg-surface rounded-xl p-5">
+          <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+            <i data-lucide="zap" class="w-5 h-5 text-primary"></i>
+          </div>
+          <h3 class="font-heading font-semibold text-white text-sm mb-1.5">Muốn tự động hóa</h3>
+          <p class="text-gray-500 text-xs leading-relaxed">Biết AI mạnh nhưng không biết bắt đầu từ đâu.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 4. SOLUTION SECTION ======================= -->
+  <section class="py-20 px-4 sm:px-6 bg-surface/40 border-t border-border">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14">
+        <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-white mb-3">Giải Pháp Toàn Diện Cho Bạn</h2>
+        <p class="text-gray-400 text-sm max-w-2xl mx-auto leading-relaxed">
+          Khóa học 8 buổi tập trung thực chiến, học cách sử dụng Claude Code để xây dựng ứng dụng hoàn chỉnh từ Firebase Backend đến Frontend, deploy lên Vercel.
+        </p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="card-hover bg-surface rounded-xl p-5 text-center">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="target" class="w-6 h-6 text-primary"></i>
+          </div>
+          <h3 class="font-heading font-semibold text-white text-sm mb-1.5">Hướng dẫn chi tiết</h3>
+          <p class="text-gray-500 text-xs leading-relaxed">8 buổi thực chiến, từng bước cụ thể</p>
+        </div>
+        <div class="card-hover bg-surface rounded-xl p-5 text-center">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="wrench" class="w-6 h-6 text-primary"></i>
+          </div>
+          <h3 class="font-heading font-semibold text-white text-sm mb-1.5">16 tiết thực hành</h3>
+          <p class="text-gray-500 text-xs leading-relaxed">Bài tập thực tế, sát thực tế</p>
+        </div>
+        <div class="card-hover bg-surface rounded-xl p-5 text-center">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="folder-open" class="w-6 h-6 text-primary"></i>
+          </div>
+          <h3 class="font-heading font-semibold text-white text-sm mb-1.5">Dự án ProjectOS</h3>
+          <p class="text-gray-500 text-xs leading-relaxed">Học từ dự án thực tế có deploy</p>
+        </div>
+        <div class="card-hover bg-surface rounded-xl p-5 text-center">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="video" class="w-6 h-6 text-primary"></i>
+          </div>
+          <h3 class="font-heading font-semibold text-white text-sm mb-1.5">Video ghi lại</h3>
+          <p class="text-gray-500 text-xs leading-relaxed">Toàn bộ buổi học được ghi lại</p>
+        </div>
+        <div class="card-hover bg-surface rounded-xl p-5 text-center">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="users" class="w-6 h-6 text-primary"></i>
+          </div>
+          <h3 class="font-heading font-semibold text-white text-sm mb-1.5">Cộng đồng hỗ trợ</h3>
+          <p class="text-gray-500 text-xs leading-relaxed">Group Zalo + hỗ trợ sau khóa</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 5. TARGET AUDIENCE ======================= -->
+  <section id="audience" class="py-20 px-4 sm:px-6 border-t border-border">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14">
+        <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-white mb-3">Khóa Học Dành Cho Ai?</h2>
+        <p class="text-gray-500 text-sm max-w-md mx-auto">Phù hợp với mọi người muốn làm chủ AI trong lập trình</p>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="card-hover bg-surface rounded-xl p-6 flex gap-4">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+            <i data-lucide="graduation-cap" class="w-6 h-6 text-primary"></i>
+          </div>
+          <div>
+            <h3 class="font-heading font-bold text-white text-sm mb-1">Sinh viên năm 3-4 & mới ra trường</h3>
+            <p class="text-gray-500 text-xs leading-relaxed">Lương khởi điểm 10-15 triệu — trang bị kỹ năng AI-native ngay từ đầu để nổi bật trong mắt nhà tuyển dụng.</p>
+          </div>
+        </div>
+        <div class="card-hover bg-surface rounded-xl p-6 flex gap-4">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+            <i data-lucide="briefcase" class="w-6 h-6 text-primary"></i>
+          </div>
+          <div>
+            <h3 class="font-heading font-bold text-white text-sm mb-1">Người đi làm muốn nâng cấp kỹ năng</h3>
+            <p class="text-gray-500 text-xs leading-relaxed">Fresher, IT Support, Tester — muốn chuyển hướng sang development hoặc tăng năng suất làm việc.</p>
+          </div>
+        </div>
+        <div class="card-hover bg-surface rounded-xl p-6 flex gap-4">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+            <i data-lucide="lightbulb" class="w-6 h-6 text-primary"></i>
+          </div>
+          <div>
+            <h3 class="font-heading font-bold text-white text-sm mb-1">Người không chuyên kỹ thuật muốn tự xây sản phẩm</h3>
+            <p class="text-gray-500 text-xs leading-relaxed">PM, Designer, Entrepreneur — biến ý tưởng thành sản phẩm thực tế mà không cần code quá nhiều.</p>
+          </div>
+        </div>
+        <div class="card-hover bg-surface rounded-xl p-6 flex gap-4">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+            <i data-lucide="cpu" class="w-6 h-6 text-primary"></i>
+          </div>
+          <div>
+            <h3 class="font-heading font-bold text-white text-sm mb-1">Developer có nền tảng muốn làm AI-native</h3>
+            <p class="text-gray-500 text-xs leading-relaxed">Tận dụng AI để tăng 5-10x hiệu suất, tập trung vào logic và kiến trúc thay vì syntax.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 6. COURSE CONTENT ======================= -->
+  <section id="course" class="py-20 px-4 sm:px-6 bg-surface/40 border-t border-border">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14">
+        <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-white mb-3">Chương Trình 8 Buổi</h2>
+        <p class="text-gray-400 text-sm max-w-lg mx-auto">16 tiết học thực chiến — hoàn thành project có thể deploy lên Vercel</p>
+      </div>
+      <div class="space-y-2 max-w-3xl mx-auto" id="accordion-container">
+        <!-- Buổi 1 -->
+        <div class="accordion-item bg-surface rounded-xl" data-index="0">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleAccordion(0)">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="font-heading font-bold text-primary text-sm">01</span>
+              </div>
+              <div>
+                <h3 class="font-heading font-semibold text-white text-sm">Làm quen Claude Code</h3>
+                <p class="text-gray-500 text-xs mt-0.5">Cài đặt, cấu hình & luồng làm việc cơ bản</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-gray-600 bg-dark px-2 py-1 rounded">0,5 tiết</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 accordion-chevron flex-shrink-0"></i>
+            </div>
+          </button>
+          <div class="accordion-content px-5 pb-5">
+            <p class="text-gray-400 text-xs leading-relaxed pl-11">Hướng dẫn cài đặt Claude Code trên macOS/Windows/Linux, cấu hình môi trường, kết nối Claude API key, và làm quen với giao diện terminal. Thực hành các lệnh cơ bản và thiết lập workflow đầu tiên.</p>
+          </div>
+        </div>
+        <!-- Buổi 2 -->
+        <div class="accordion-item bg-surface rounded-xl" data-index="1">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleAccordion(1)">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="font-heading font-bold text-primary text-sm">02</span>
+              </div>
+              <div>
+                <h3 class="font-heading font-semibold text-white text-sm">Prompt Engineering thực chiến</h3>
+                <p class="text-gray-500 text-xs mt-0.5">Viết prompt hiệu quả để điều khiển AI đúng ý</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-gray-600 bg-dark px-2 py-1 rounded">0,5 tiết</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 accordion-chevron flex-shrink-0"></i>
+            </div>
+          </button>
+          <div class="accordion-content px-5 pb-5">
+            <p class="text-gray-400 text-xs leading-relaxed pl-11">Các kỹ thuật viết prompt nâng cao: cấu trúc yêu cầu rõ ràng, sử dụng system prompt, phân tách task thành bước nhỏ, và cách để AI tự sửa lỗi. Thực hành với các tình huống thực tế.</p>
+          </div>
+        </div>
+        <!-- Buổi 3 -->
+        <div class="accordion-item bg-surface rounded-xl" data-index="2">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleAccordion(2)">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="font-heading font-bold text-primary text-sm">03</span>
+              </div>
+              <div>
+                <h3 class="font-heading font-semibold text-white text-sm">Thiết kế kiến trúc ứng dụng cùng AI</h3>
+                <p class="text-gray-500 text-xs mt-0.5">Phân tích yêu cầu, thiết kế DB schema & API structure</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-gray-600 bg-dark px-2 py-1 rounded">4 tiết</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 accordion-chevron flex-shrink-0"></i>
+            </div>
+          </button>
+          <div class="accordion-content px-5 pb-5">
+            <p class="text-gray-400 text-xs leading-relaxed pl-11">Sử dụng Claude Code để phân tích yêu cầu dự án, thiết kế database schema với Firestore, xây dựng cấu trúc API RESTful, và lên kế hoạch modular code. Thực hành thiết kế kiến trúc cho ProjectOS.</p>
+          </div>
+        </div>
+        <!-- Buổi 4 -->
+        <div class="accordion-item bg-surface rounded-xl" data-index="3">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleAccordion(3)">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="font-heading font-bold text-primary text-sm">04</span>
+              </div>
+              <div>
+                <h3 class="font-heading font-semibold text-white text-sm">Xây dựng Backend với Firebase</h3>
+                <p class="text-gray-500 text-xs mt-0.5">Firestore, Auth, Functions & Security Rules</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-gray-600 bg-dark px-2 py-1 rounded">4 tiết</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 accordion-chevron flex-shrink-0"></i>
+            </div>
+          </button>
+          <div class="accordion-content px-5 pb-5">
+            <p class="text-gray-400 text-xs leading-relaxed pl-11">Xây dựng full backend với Firebase: thiết lập Firestore database, Firebase Authentication, viết Cloud Functions, cấu hình Security Rules. Sử dụng Claude Code để generate code backend nhanh chóng và chính xác.</p>
+          </div>
+        </div>
+        <!-- Buổi 5 -->
+        <div class="accordion-item bg-surface rounded-xl" data-index="4">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleAccordion(4)">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="font-heading font-bold text-primary text-sm">05</span>
+              </div>
+              <div>
+                <h3 class="font-heading font-semibold text-white text-sm">Xây dựng Frontend — UI, kết nối Firebase, xử lý nghiệp vụ</h3>
+                <p class="text-gray-500 text-xs mt-0.5">Tailwind CSS + Firebase SDK + State management</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-gray-600 bg-dark px-2 py-1 rounded">4 tiết</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 accordion-chevron flex-shrink-0"></i>
+            </div>
+          </button>
+          <div class="accordion-content px-5 pb-5">
+            <p class="text-gray-400 text-xs leading-relaxed pl-11">Xây dựng giao diện với Tailwind CSS, kết nối Firebase SDK, quản lý state, xử lý form và validation. Sử dụng Claude Code để generate components, handle async operations, và debug UI issues nhanh chóng.</p>
+          </div>
+        </div>
+        <!-- Buổi 6 -->
+        <div class="accordion-item bg-surface rounded-xl" data-index="5">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleAccordion(5)">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="font-heading font-bold text-primary text-sm">06</span>
+              </div>
+              <div>
+                <h3 class="font-heading font-semibold text-white text-sm">Debug & Refactor cùng AI</h3>
+                <p class="text-gray-500 text-xs mt-0.5">Tìm lỗi, tối ưu code, và cải thiện performance</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-gray-600 bg-dark px-2 py-1 rounded">1 tiết</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 accordion-chevron flex-shrink-0"></i>
+            </div>
+          </button>
+          <div class="accordion-content px-5 pb-5">
+            <p class="text-gray-400 text-xs leading-relaxed pl-11">Kỹ thuật debug hiệu quả với Claude Code: đọc và phân tích error messages, trace bug flow, viết unit tests, và refactor để cải thiện readability và performance. Thực hành trên codebase thực tế.</p>
+          </div>
+        </div>
+        <!-- Buổi 7 -->
+        <div class="accordion-item bg-surface rounded-xl" data-index="6">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleAccordion(6)">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="font-heading font-bold text-primary text-sm">07</span>
+              </div>
+              <div>
+                <h3 class="font-heading font-semibold text-white text-sm">Tích hợp tính năng nâng cao</h3>
+                <p class="text-gray-500 text-xs mt-0.5">Search, pagination, real-time updates, notifications</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-gray-600 bg-dark px-2 py-1 rounded">1 tiết</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 accordion-chevron flex-shrink-0"></i>
+            </div>
+          </button>
+          <div class="accordion-content px-5 pb-5">
+            <p class="text-gray-400 text-xs leading-relaxed pl-11">Tích hợp các tính năng nâng cao: Firestore search với composite index, infinite scroll / pagination, real-time listeners, push notifications, và cấu hình Firebase Extensions. Mỗi tính năng được implement thực tế.</p>
+          </div>
+        </div>
+        <!-- Buổi 8 -->
+        <div class="accordion-item bg-surface rounded-xl" data-index="7">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleAccordion(7)">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="font-heading font-bold text-primary text-sm">08</span>
+              </div>
+              <div>
+                <h3 class="font-heading font-semibold text-white text-sm">Deploy & Hoàn thiện sản phẩm trên Vercel</h3>
+                <p class="text-gray-500 text-xs mt-0.5">CI/CD, domain, SEO và bàn giao sản phẩm</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-gray-600 bg-dark px-2 py-1 rounded">1 tiết</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 accordion-chevron flex-shrink-0"></i>
+            </div>
+          </button>
+          <div class="accordion-content px-5 pb-5">
+            <p class="text-gray-400 text-xs leading-relaxed pl-11">Deploy ứng dụng lên Vercel với CI/CD pipeline tự động, cấu hình custom domain, tối ưu SEO, performance monitoring. Final review, polishing UI, và bàn giao sản phẩm hoàn chỉnh cho học viên.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 7. SOCIAL PROOF ======================= -->
+  <section id="demo" class="py-20 px-4 sm:px-6 border-t border-border">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14">
+        <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-white mb-3">Sản Phẩm Học Viên</h2>
+        <p class="text-gray-500 text-sm">Dự án thực tế được xây dựng trong khóa học</p>
+      </div>
+      <!-- Project highlight -->
+      <div class="bg-surface border border-border rounded-2xl p-6 sm:p-8 mb-10 glow-box">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-3 py-1 mb-3">
+              <i data-lucide="star" class="w-3 h-3 text-primary"></i>
+              <span class="text-xs text-primary font-medium">Project nổi bật</span>
+            </div>
+            <h3 class="font-heading font-extrabold text-xl text-white mb-1">ProjectOS — Enterprise Project</h3>
+            <p class="text-gray-400 text-sm">Ứng dụng quản lý dự án thực tế, hoàn chỉnh từ backend đến frontend</p>
+          </div>
+          <a href="https://project-management.vercel.app" target="_blank" rel="noopener" class="btn-primary text-white text-sm font-heading font-semibold px-5 py-2.5 rounded-lg flex items-center gap-2 w-fit">
+            <i data-lucide="external-link" class="w-4 h-4"></i> Xem Demo
+          </a>
+        </div>
+        <div class="bg-dark/60 rounded-xl p-4 border border-border overflow-hidden">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-3 h-3 rounded-full bg-red-500/70"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-500/70"></div>
+            <div class="w-3 h-3 rounded-full bg-green-500/70"></div>
+            <span class="ml-2 text-xs text-gray-600">project-management.vercel.app</span>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-border/50 rounded-lg h-20"></div>
+            <div class="bg-border/50 rounded-lg h-20"></div>
+            <div class="bg-border/50 rounded-lg h-20"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Quote -->
+      <div class="bg-surface border border-border rounded-xl p-6 text-center max-w-2xl mx-auto mb-8">
+        <i data-lucide="quote" class="w-8 h-8 text-primary/40 mx-auto mb-3"></i>
+        <p class="text-gray-300 font-heading font-medium text-base sm:text-lg leading-relaxed italic mb-4">
+          "Lập trình viên tương lai không phải người viết code nhanh nhất. Họ là người biết hướng dẫn AI tốt nhất."
+        </p>
+        <div class="w-10 h-0.5 bg-primary/40 mx-auto"></div>
+      </div>
+      <!-- Stats -->
+      <div class="flex flex-col sm:flex-row justify-center gap-6 sm:gap-12">
+        <div class="text-center">
+          <div class="font-heading font-extrabold text-3xl text-primary mb-1">100%</div>
+          <div class="text-gray-500 text-sm">Học viên hoàn thành project</div>
+        </div>
+        <div class="text-center">
+          <div class="font-heading font-extrabold text-3xl text-primary mb-1">Vercel</div>
+          <div class="text-gray-500 text-sm">Deploy thực tế lên production</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 8. CTA / REGISTER SECTION ======================= -->
+  <section id="register" class="py-20 px-4 sm:px-6 bg-surface/40 border-t border-border">
+    <div class="max-w-xl mx-auto">
+      <div class="text-center mb-10">
+        <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-white mb-3">Sẵn Sàng Bắt Đầu Chưa?</h2>
+        <p class="text-gray-400 text-sm">Đăng ký nhận thông tin khóa học &amp; tư vấn lộ trình học tập</p>
+      </div>
+      <form class="space-y-3" id="register-form" onsubmit="handleSubmit(event)">
+        <input
+          type="text"
+          name="name"
+          placeholder="Họ và tên"
+          required
+          class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-primary/60 transition-colors"
+        />
+        <input
+          type="email"
+          name="email"
+          placeholder="Địa chỉ email"
+          required
+          class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-primary/60 transition-colors"
+        />
+        <button type="submit" class="btn-primary text-white font-heading font-semibold w-full py-3 rounded-lg flex items-center justify-center gap-2 text-sm">
+          <i data-lucide="send" class="w-4 h-4"></i> Đăng Ký Ngay
+        </button>
+      </form>
+      <p id="form-success" class="hidden text-primary text-sm text-center mt-4 font-medium">
+        <i data-lucide="check-circle" class="w-4 h-4 inline-block mr-1"></i> Đăng ký thành công! Chúng tôi sẽ liên hệ bạn sớm.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-6 pt-6 border-t border-border">
+        <a href="#" class="text-gray-500 hover:text-white text-sm transition-colors flex items-center gap-1.5">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> Liên Hệ Hỗ Trợ
+        </a>
+        <span class="text-gray-700 hidden sm:block">|</span>
+        <a href="tel:02363779779" class="text-gray-500 hover:text-white text-sm transition-colors flex items-center gap-1.5">
+          <i data-lucide="phone" class="w-4 h-4"></i> 0236.3.779.779
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 9. FAQ SECTION ======================= -->
+  <section id="faq" class="py-20 px-4 sm:px-6 border-t border-border">
+    <div class="max-w-2xl mx-auto">
+      <div class="text-center mb-14">
+        <h2 class="font-heading font-extrabold text-2xl sm:text-3xl text-white mb-3">Câu Hỏi Thường Gặp</h2>
+        <p class="text-gray-500 text-sm">Giải đáp những thắc mắc phổ biến nhất</p>
+      </div>
+      <div class="space-y-2" id="faq-container">
+        <div class="faq-item bg-surface rounded-xl" data-faq="0">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleFaq(0)">
+            <span class="font-heading font-semibold text-white text-sm pr-4">Tôi là người mới bắt đầu, có học được không?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 flex-shrink-0 faq-chevron"></i>
+          </button>
+          <div class="faq-answer px-5 pb-5">
+            <p class="text-gray-400 text-sm leading-relaxed">Có! Khóa học được thiết kế từ cơ bản đến nâng cao. Buổi 1 và 2 dành riêng để làm quen với Claude Code và kỹ thuật prompt. Nếu bạn biết fundamental programming (biến, hàm, vòng lặp), bạn hoàn toàn có thể theo kịp.</p>
+          </div>
+        </div>
+        <div class="faq-item bg-surface rounded-xl" data-faq="1">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleFaq(1)">
+            <span class="font-heading font-semibold text-white text-sm pr-4">Khóa này dành cho những ai?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 flex-shrink-0 faq-chevron"></i>
+          </button>
+          <div class="faq-answer px-5 pb-5">
+            <p class="text-gray-400 text-sm leading-relaxed">Khóa học dành cho: sinh viên năm 3-4, Fresher/Junior developer, người đi làm muốn nâng cấp (IT Support, Tester, PM, Designer muốn tự xây sản phẩm), và bất kỳ ai muốn học cách dùng AI để xây dựng ứng dụng thực tế.</p>
+          </div>
+        </div>
+        <div class="faq-item bg-surface rounded-xl" data-faq="2">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleFaq(2)">
+            <span class="font-heading font-semibold text-white text-sm pr-4">Tôi bao giờ hoàn thành?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 flex-shrink-0 faq-chevron"></i>
+          </button>
+          <div class="faq-answer px-5 pb-5">
+            <p class="text-gray-400 text-sm leading-relaxed">Sau 8 buổi học (khoảng 2-3 tuần tùy lịch), bạn sẽ có một ứng dụng hoàn chỉnh được deploy lên Vercel. Video ghi lại buổi học giúp bạn ôn tập lại bất cứ lúc nào.</p>
+          </div>
+        </div>
+        <div class="faq-item bg-surface rounded-xl" data-faq="3">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleFaq(3)">
+            <span class="font-heading font-semibold text-white text-sm pr-4">Có hỗ trợ sau khi mua không?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 flex-shrink-0 faq-chevron"></i>
+          </button>
+          <div class="faq-answer px-5 pb-5">
+            <p class="text-gray-400 text-sm leading-relaxed">Có! Học viên được tham gia Group Zalo cộng đồng để hỏi đáp, chia sẻ code, và nhận hỗ trợ từ giảng viên cũng như các học viên khác sau khóa học.</p>
+          </div>
+        </div>
+        <div class="faq-item bg-surface rounded-xl" data-faq="4">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleFaq(4)">
+            <span class="font-heading font-semibold text-white text-sm pr-4">Nếu tôi không hài lòng thì sao?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 flex-shrink-0 faq-chevron"></i>
+          </button>
+          <div class="faq-answer px-5 pb-5">
+            <p class="text-gray-400 text-sm leading-relaxed">Chúng tôi tự tin vào chất lượng khóa học. Nếu sau buổi đầu tiên bạn cảm thấy không phù hợp, hãy liên hệ hotline 0236.3.779.779 để được tư vấn hoàn tiền hoặc chuyển đổi khóa học phù hợp hơn.</p>
+          </div>
+        </div>
+        <div class="faq-item bg-surface rounded-xl" data-faq="5">
+          <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleFaq(5)">
+            <span class="font-heading font-semibold text-white text-sm pr-4">Tôi có truy cập vĩnh viễn không?</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500 flex-shrink-0 faq-chevron"></i>
+          </button>
+          <div class="faq-answer px-5 pb-5">
+            <p class="text-gray-400 text-sm leading-relaxed">Có, sau khi đăng ký bạn sẽ có quyền truy cập vĩnh viễn vào video buổi học, source code ProjectOS, và tài liệu khóa học. Cập nhật nội dung mới (nếu có) cũng sẽ được thông báo qua email.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 10. FOOTER ======================= -->
+  <footer class="py-16 px-4 sm:px-6 border-t border-border bg-surface/30">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+        <!-- Brand -->
+        <div class="lg:col-span-2">
+          <a href="#" class="font-heading font-extrabold text-2xl text-primary tracking-tight">Claude Code</a>
+          <p class="text-gray-500 text-sm mt-3 leading-relaxed max-w-sm">
+            Khóa học thực chiến giúp bạn xây dựng ứng dụng hoàn chỉnh với sự hỗ trợ của AI. Từ cài đặt đến deploy — 16 tiết, 8 buổi, 1 sản phẩm.
+          </p>
+          <div class="flex items-center gap-3 mt-5">
+            <a href="#" class="w-9 h-9 bg-surface border border-border rounded-lg flex items-center justify-center hover:border-primary/60 transition-colors group">
+              <i data-lucide="facebook" class="w-4 h-4 text-gray-500 group-hover:text-primary transition-colors"></i>
+            </a>
+            <a href="#" class="w-9 h-9 bg-surface border border-border rounded-lg flex items-center justify-center hover:border-primary/60 transition-colors group">
+              <i data-lucide="message-circle" class="w-4 h-4 text-gray-500 group-hover:text-primary transition-colors"></i>
+            </a>
+            <a href="#" class="w-9 h-9 bg-surface border border-border rounded-lg flex items-center justify-center hover:border-primary/60 transition-colors group">
+              <i data-lucide="linkedin" class="w-4 h-4 text-gray-500 group-hover:text-primary transition-colors"></i>
+            </a>
+          </div>
+        </div>
+        <!-- Contact -->
+        <div>
+          <h4 class="font-heading font-bold text-white text-sm mb-4">Liên hệ</h4>
+          <div class="space-y-3">
+            <div class="flex items-start gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-primary mt-0.5 flex-shrink-0"></i>
+              <span class="text-gray-500 text-xs">Softech Aptech — 24 Lê Thánh Tôn, Đà Nẵng</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="phone" class="w-4 h-4 text-primary flex-shrink-0"></i>
+              <a href="tel:02363779779" class="text-gray-500 text-xs hover:text-white transition-colors">0236.3.779.779</a>
+            </div>
+          </div>
+        </div>
+        <!-- Newsletter -->
+        <div>
+          <h4 class="font-heading font-bold text-white text-sm mb-4">Nhận tips Claude Code miễn phí</h4>
+          <form class="flex gap-2" onsubmit="handleNewsletter(event)">
+            <input
+              type="email"
+              placeholder="Email của bạn"
+              required
+              class="flex-1 bg-surface border border-border rounded-lg px-3 py-2 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-primary/60 transition-colors min-w-0"
+            />
+            <button type="submit" class="bg-primary hover:bg-primaryHover transition-colors text-white text-xs px-3 py-2 rounded-lg flex-shrink-0">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+          <p id="newsletter-success" class="hidden text-primary text-xs mt-2">Đã đăng ký thành công!</p>
+        </div>
+      </div>
+      <div class="border-t border-border pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p class="text-gray-600 text-xs">&copy; 2026 Softech Aptech. Tất cả quyền được bảo lưu.</p>
+        <div class="flex items-center gap-4">
+          <a href="#" class="text-gray-600 text-xs hover:text-gray-400 transition-colors">Chính sách bảo mật</a>
+          <a href="#" class="text-gray-600 text-xs hover:text-gray-400 transition-colors">Điều khoản sử dụng</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Init Lucide icons
+    lucide.createIcons();
+
+    // Accordion logic
+    function toggleAccordion(index) {
+      const items = document.querySelectorAll('.accordion-item');
+      items.forEach((item, i) => {
+        if (i === index) {
+          item.classList.toggle('open');
+        } else {
+          item.classList.remove('open');
+        }
+      });
+      lucide.createIcons();
+    }
+
+    // FAQ accordion logic
+    function toggleFaq(index) {
+      const items = document.querySelectorAll('.faq-item');
+      items.forEach((item, i) => {
+        if (i === index) {
+          item.classList.toggle('open');
+        } else {
+          item.classList.remove('open');
+        }
+      });
+      lucide.createIcons();
+    }
+
+    // Form handlers
+    function handleSubmit(e) {
+      e.preventDefault();
+      const form = e.target;
+      const success = document.getElementById('form-success');
+      form.style.display = 'none';
+      success.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function handleNewsletter(e) {
+      e.preventDefault();
+      const success = document.getElementById('newsletter-success');
+      success.classList.remove('hidden');
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>
